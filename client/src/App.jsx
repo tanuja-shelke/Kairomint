@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 
-const API_URL = `import.meta.env.VITE_API_URL || \http://${window.location.hostname}:8800/api` ;
+const API_URL = import.meta.env.VITE_API_URL || `http://${window.location.hostname}:8800/api`;
 
 const CATEGORIES = [
   "💻 Tech Help",
