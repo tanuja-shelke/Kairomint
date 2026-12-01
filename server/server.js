@@ -308,4 +308,36 @@ app.post("/api/tasks/:id/flag", async (req, res) => {
   }
 });
 
+// Cancel an open task and refund escrowed Kairo Coins to the poster
+app.delete('/api/tasks/:id', async (req, res) => {
+  try {
+    const { userId } = req.body;
+    const taskId = new ObjectId(req.params.id);
+    const task = await db.collection('tasks').findOne({ _id: taskId });
+
+    if (!task) {
+      return res.status(404).json({ error: 'Task not found.' });
+    }
+    if (task.createdBy.toString() !== userId) {
+      return res.status(403).json({ error: 'Only the task creator can cancel this request.' });
+    }
+    if (task.status !== 'open') {
+      return res.status(400).json({ error: 'Cannot cancel a task already in progress or completed.' });
+    }
+
+    // Refund escrowed Kairo Coins back to the requester
+    await db.collection('users').updateOne(
+      { _id: new ObjectId(userId) },
+      { $inc: { coins: task.coinReward } }
+    );
+
+    // Delete the open task document
+    await db.collection('tasks').deleteOne({ _id: taskId });
+
+    res.json({ message: `Task cancelled and ${task.coinReward} Kairo Coins refunded.` });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to cancel task.' });
+  }
+});
+
 startServer();
