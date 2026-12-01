@@ -207,22 +207,21 @@ export default function App() {
   };
 
   const handleCancelTask = async (taskId) => {
-  if (!window.confirm('Cancel this open errand and refund your escrowed Kairo Coins?')) return;
-  try {
-    const res = await fetch(`${API_URL}/tasks/${taskId}`, {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId: currentUser._id })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Could not cancel task');
-    alert(data.message);
-    fetchTasks();
-    refreshUser();
-  } catch (err) {
-    alert(err.message);
-  }
-};
+    if (!window.confirm("Cancel this open errand and refund your escrowed Kairo Coins?")) return;
+    try {
+      const res = await fetch(`${API_URL}/tasks/${taskId}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: user._id }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.error || "Could not cancel task");
+      showToast(data.message);
+      refreshData(user._id);
+    } catch {
+      showToast("Failed to cancel task. Please try again.");
+    }
+  };
 
   // AUTH VIEW
   if (!user) {
@@ -529,7 +528,7 @@ export default function App() {
                         {task.acceptedByName && (
                           <>
                             {" "}
-                            • 🤝 Accepted by <strong>{task.acceptedByName}</strong>
+                            - 🤝 Accepted by <strong>{task.acceptedByName}</strong>
                           </>
                         )}
                       </p>
@@ -553,6 +552,23 @@ export default function App() {
                           {task.status === "open" && !isPoster && (
                             <button className="btn-flag" onClick={() => handleFlagTask(task._id)}>
                               🚩 Flag
+                            </button>
+                          )}
+
+                          {task.status === "open" && isPoster && (
+                            <button
+                              onClick={() => handleCancelTask(task._id)}
+                              style={{
+                                background: "#fee2e2",
+                                color: "#b91c1c",
+                                border: "1px solid #fecaca",
+                                padding: "6px 12px",
+                                borderRadius: "8px",
+                                fontWeight: "600",
+                                cursor: "pointer",
+                              }}
+                            >
+                              Cancel & Refund
                             </button>
                           )}
                         </div>
