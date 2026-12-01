@@ -206,6 +206,24 @@ export default function App() {
     refreshData(user._id);
   };
 
+  const handleCancelTask = async (taskId) => {
+  if (!window.confirm('Cancel this open errand and refund your escrowed Kairo Coins?')) return;
+  try {
+    const res = await fetch(`${API_URL}/tasks/${taskId}`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: currentUser._id })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not cancel task');
+    alert(data.message);
+    fetchTasks();
+    refreshUser();
+  } catch (err) {
+    alert(err.message);
+  }
+};
+
   // AUTH VIEW
   if (!user) {
     return (
